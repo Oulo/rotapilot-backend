@@ -108,7 +108,9 @@ app.post("/chat", async (req, res) => {
     if (context.participantProfiles && context.participantProfiles.length > 0) {
       systemPrompt += "\n\nPARTICIPANT PROFILES:";
       context.participantProfiles.forEach(p => {
-        systemPrompt += `\n- ${p.name} | Address: ${p.address || "not listed"} | Needs: ${p.needs?.join(", ") || "general"} | Gender preference: ${p.gender || "any"}${p.medTime ? ` | Medication: ${p.medTime}` : ""}${p.emergencyName ? ` | Emergency: ${p.emergencyName} ${p.emergencyPhone || ""}` : ""}${p.notes ? ` | Notes: ${p.notes}` : ""}`;
+        // Only pass suburb (first part of address) and emergency name (no phone) for privacy
+        const suburb = p.address ? p.address.split(",")[0].split(" ").slice(-1)[0] : "not listed";
+        systemPrompt += `\n- ${p.name} | Suburb: ${suburb} | Needs: ${p.needs?.join(", ") || "general"} | Gender preference: ${p.gender || "any"}${p.medTime ? ` | Medication time: ${p.medTime}` : ""}${p.emergencyName ? ` | Emergency contact name: ${p.emergencyName}` : ""}${p.notes ? ` | Notes: ${p.notes}` : ""}`;
       });
     }
   }
